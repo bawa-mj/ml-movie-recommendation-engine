@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineMatch AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #0d0d12;
+    --charcoal: #211f1c;
+    --charcoal-light: #2c2924;
+    --marquee-red: #c8102e;
+    --marquee-red-dim: #8a0c20;
+    --gold: #e8b54d;
+    --gold-dim: #a67f2f;
+    --cream: #f2ede4;
+    --cream-dim: #b8b2a6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--void);
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(200,16,46,0.08), transparent 40%),
+      radial-gradient(circle at 80% 100%, rgba(232,181,77,0.06), transparent 40%);
+    font-family: 'Inter', sans-serif;
+    color: var(--cream);
+    min-height: 100vh;
+    padding: clamp(20px, 4vw, 48px);
+  }
+
+  .wrap { max-width: 900px; margin: 0 auto; }
+
+  /* ---------------- Marquee Header ---------------- */
+  .marquee {
+    position: relative;
+    text-align: center;
+    padding: clamp(24px, 5vw, 40px) clamp(16px, 4vw, 32px);
+    margin-bottom: clamp(28px, 5vw, 44px);
+    border: 2px solid var(--gold-dim);
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(232,181,77,0.05), transparent);
+  }
+  .marquee::before, .marquee::after {
+    content: "";
+    position: absolute;
+    left: 14px; right: 14px;
+    height: 1px;
+    background-image: radial-gradient(circle, var(--gold) 1.6px, transparent 1.8px);
+    background-size: 18px 100%;
+    background-repeat: repeat-x;
+    opacity: 0.85;
+  }
+  .marquee::before { top: 8px; }
+  .marquee::after { bottom: 8px; }
+
+  .marquee h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.6rem, 8vw, 4.2rem);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--cream);
+    text-shadow: 0 0 18px rgba(232,181,77,0.35);
+  }
+  .marquee h1 span { color: var(--marquee-red); }
+  .marquee p {
+    margin-top: 10px;
+    font-size: clamp(0.85rem, 2vw, 0.95rem);
+    color: var(--cream-dim);
+    letter-spacing: 0.02em;
+  }
+
+  /* ---------------- Genre selection card ---------------- */
+  .panel {
+    background: var(--charcoal);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 18px;
+    padding: clamp(20px, 4vw, 32px);
+    margin-bottom: clamp(24px, 4vw, 36px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+  }
+
+  .panel-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .panel-sub {
+    font-size: 0.82rem;
+    color: var(--cream-dim);
+    margin-bottom: 20px;
+  }
+
+  /* Ticket-stub genre chips */
+  .genre-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .chip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 10px;
+    border: 1.5px dashed rgba(232,181,77,0.35);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.02);
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--cream-dim);
+    transition: all 0.18s ease;
+    user-select: none;
+    min-height: 46px;
+  }
+  .chip:hover {
+    border-color: var(--gold);
+    color: var(--cream);
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  .chip .check {
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold-dim);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .chip .check svg {
+    width: 9px; height: 9px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .chip:has(input:checked) {
+    border-style: solid;
+    border-color: var(--marquee-red);
+    background: rgba(200,16,46,0.12);
+    color: var(--cream);
+  }
+  .chip:has(input:checked) .check {
+    background: var(--marquee-red);
+    border-color: var(--marquee-red);
+  }
+  .chip:has(input:checked) .check svg { opacity: 1; }
+  .chip:has(input:focus-visible) {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    min-height: 52px;
+    background: var(--marquee-red);
+    color: var(--cream);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.1s ease;
+  }
+  .submit-btn:hover { background: #e01438; }
+  .submit-btn:active { transform: scale(0.99); }
+  .submit-btn:disabled { background: var(--marquee-red-dim); cursor: not-allowed; }
+
+  .error-msg {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(200,16,46,0.12);
+    border: 1px solid var(--marquee-red-dim);
+    color: var(--cream);
+    font-size: 0.85rem;
+  }
+  .error-msg.show { display: block; }
+
+  /* ---------------- Results — film ticket cards ---------------- */
+  #results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .movie-card {
+    position: relative;
+    background: var(--charcoal);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 20px 18px;
+    border-left: 4px solid var(--gold);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    opacity: 0;
+    transform: translateY(10px);
+    animation: rise 0.4s ease forwards;
+  }
+  .movie-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(0,0,0,0.4);
+    border-left-color: var(--marquee-red);
+  }
+  .movie-card h3 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--cream);
+  }
+  .movie-card .tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  @keyframes rise {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 30px 16px;
+    color: var(--cream-dim);
+    font-size: 0.9rem;
+    grid-column: 1 / -1;
+  }
+
+  /* ---------------- Pagination ---------------- */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 24px;
+  }
+  .page-btn {
+    background: var(--charcoal);
+    border: 1.5px solid rgba(232,181,77,0.3);
+    color: var(--cream);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .page-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: var(--charcoal-light);
+  }
+  .page-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .page-indicator {
+    font-size: 0.85rem;
+    color: var(--cream-dim);
+    letter-spacing: 0.02em;
+    min-width: 110px;
+    text-align: center;
+  }
+
+  @media (max-width: 420px) {
+    .pagination { gap: 10px; }
+    .page-btn { padding: 10px 12px; font-size: 0.8rem; }
+    .page-indicator { min-width: auto; font-size: 0.78rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .movie-card { animation: none; opacity: 1; transform: none; }
+    .movie-card, .chip, .submit-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="wrap">
+    <div class="marquee">
+      <h1>CINE<span>MATCH</span> AI</h1>
+      <p>Pick a few genres — get your next favorite movie in seconds.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">SELECT YOUR GENRES</div>
+      <div class="panel-sub">Choose one or more — the more you pick, the sharper the match.</div>
+
+      <form id="genreForm">
+        <div class="genre-grid">
+          <label class="chip">
+            <input type="checkbox" name="genres" value="Action">
+            <span class="check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>Action</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="genres" value="Comedy">
+            <span class="check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>Comedy</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="genres" value="Drama">
+            <span class="check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>Drama</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="genres" value="Sci-Fi">
+            <span class="check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>Sci-Fi</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="genres" value="Animation">
+            <span class="check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>Animation</span>
+          </label>
+          <label class="chip">
+            <input type="checkbox" name="genres" value="Thriller">
+            <span class="check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>Thriller</span>
+          </label>
+        </div>
+
+        <button type="button" onclick="getRecs()" id="submitBtn" class="submit-btn">FIND MOVIES</button>
+        <div class="error-msg" id="errorMsg">Pick at least one genre first.</div>
+      </form>
+    </div>
+
+    <div id="results">
+      <div class="empty-state" id="emptyState">Your recommendations will show up here.</div>
+    </div>
+
+    <div class="pagination" id="pagination" style="display:none;">
+      <button type="button" class="page-btn" id="prevBtn" onclick="changePage(-1)">&larr; Previous</button>
+      <span class="page-indicator" id="pageIndicator"></span>
+      <button type="button" class="page-btn" id="nextBtn" onclick="changePage(1)">Next &rarr;</button>
+    </div>
+  </div>
+
+  <script>
+    const PAGE_SIZE = 6;
+    let allRecommendations = [];
+    let currentPage = 0;
+
+    function renderPage() {
+      const results = document.getElementById('results');
+      const pagination = document.getElementById('pagination');
+      const pageIndicator = document.getElementById('pageIndicator');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+
+      results.innerHTML = '';
+
+      if (allRecommendations.length === 0) {
+        results.innerHTML = '<div class="empty-state">No matches found — try different genres.</div>';
+        pagination.style.display = 'none';
+        return;
+      }
+
+      const start = currentPage * PAGE_SIZE;
+      const pageItems = allRecommendations.slice(start, start + PAGE_SIZE);
+
+      pageItems.forEach((m, i) => {
+        const card = document.createElement('div');
+        card.className = 'movie-card';
+        card.style.animationDelay = (i * 0.06) + 's';
+        card.innerHTML = `<h3>${m}</h3><span class="tag">Recommended Match</span>`;
+        results.appendChild(card);
+      });
+
+      const totalPages = Math.ceil(allRecommendations.length / PAGE_SIZE);
+
+      if (totalPages > 1) {
+        pagination.style.display = 'flex';
+        pageIndicator.textContent = `Page ${currentPage + 1} of ${totalPages}`;
+        prevBtn.disabled = currentPage === 0;
+        nextBtn.disabled = currentPage === totalPages - 1;
+      } else {
+        pagination.style.display = 'none';
+      }
+    }
+
+    function changePage(delta) {
+      const totalPages = Math.ceil(allRecommendations.length / PAGE_SIZE);
+      const newPage = currentPage + delta;
+      if (newPage < 0 || newPage >= totalPages) return;
+      currentPage = newPage;
+      renderPage();
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function getRecs() {
+      const btn = document.getElementById('submitBtn');
+      const errorMsg = document.getElementById('errorMsg');
+      const results = document.getElementById('results');
+      const pagination = document.getElementById('pagination');
+      const form = document.getElementById('genreForm');
+
+      const formData = new FormData(form);
+      const selectedGenres = formData.getAll('genres');
+
+      if (selectedGenres.length === 0) {
+        errorMsg.classList.add('show');
+        return;
+      }
+      errorMsg.classList.remove('show');
+
+      btn.innerText = 'ANALYZING...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/recommend', { method: 'POST', body: formData });
+        if (!res.ok) throw new Error('Server error');
+        const data = await res.json();
+
+        allRecommendations = data.recommendations || [];
+        currentPage = 0;
+        renderPage();
+      } catch (err) {
+        allRecommendations = [];
+        pagination.style.display = 'none';
+        results.innerHTML = '<div class="empty-state">Could not reach the server. Make sure the backend is running.</div>';
+      } finally {
+        btn.innerText = 'FIND MOVIES';
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
